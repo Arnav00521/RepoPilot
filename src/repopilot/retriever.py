@@ -8,6 +8,12 @@ from collections import Counter
 WORD = re.compile(r"[^\W_]+")
 # The empty position inside a camelCase word: "calculate|Total", "HTTP|Server".
 CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+STOPWORDS = frozenset(
+    "a an the and or but if of to in on at for with from by as is are was were be been "
+    "it its this that these those i me my we our you your they them their do does did "
+    "has have had so than then there when while what which who will would can "
+    "could should just got get still also into about".split()
+)
 
 
 def tokenize_text(text):
@@ -17,6 +23,11 @@ def tokenize_text(text):
         # Split on case changes first: lowercasing would erase them.
         tokens.extend(part.lower() for part in CAMEL_BOUNDARY.split(word))
     return tokens
+
+
+def tokenize_bm25(text):
+    """Like tokenize_text(), but without stopwords. Used by BM25 only."""
+    return [token for token in tokenize_text(text) if token not in STOPWORDS]
 
 
 class BM25Index:
@@ -52,7 +63,7 @@ class BM25Index:
                 # "<locals>" marks nesting; it is not a word from the code.
                 qualname = function["qualname"].replace("<locals>", "")
                 text = qualname + "\n" + function["source"]
-                tokens = tokenize_text(text)
+                tokens = tokenize_bm25(text)
                 self.documents.append({
                     "path": file_path,
                     "text": text,
@@ -85,7 +96,7 @@ class BM25Index:
 
         # Drop repeated query words but keep their order. A set would add the
         # scores up in an order that can change from one run to the next.
-        terms = list(dict.fromkeys(tokenize_text(query)))
+        terms = list(dict.fromkeys(tokenize_bm25(query)))
 
         results = []
         for document in self.documents:

@@ -3,7 +3,8 @@ import math
 import pytest
 
 from repopilot.analyzer import analyze_directory, get_function_details
-from repopilot.retriever import BM25Index, tokenize_text
+from repopilot import retriever
+from repopilot.retriever import STOPWORDS, BM25Index, tokenize_bm25, tokenize_text
 
 
 def function(qualname, source, lineno=1):
@@ -96,8 +97,9 @@ def test_result_contains_location_and_source():
 
 
 def test_score_matches_the_bm25_formula():
-    # Documents (qualname + source tokens): [a, x, x] and [b, y, y, y, y].
-    index = BM25Index(analysis(m=[function("a", "x x", 1), function("b", "y y y y", 2)]))
+    # Documents (qualname + source tokens): [alpha, x, x] and [beta, y, y, y, y].
+    # The names are not "a" and "b" because "a" is a stopword and would be dropped.
+    index = BM25Index(analysis(m=[function("alpha", "x x", 1), function("beta", "y y y y", 2)]))
 
     [result] = index.search("x")
 
@@ -216,3 +218,56 @@ def test_indexes_analyzer_output_and_keeps_errors(tmp_path):
     assert (result["file_path"], result["lineno"], result["end_lineno"]) == (str(good), 2, 3)
     assert list(index.errors) == [str(broken)]
     assert index.errors[str(broken)]["type"] == "SyntaxError"
+
+
+# --- stopword filtering -------------------------------------------------------
+
+
+def test_tokenize_bm25_removes_stopwords():
+    assert tokenize_bm25("The cart is in the shop and it is empty") == ["cart", "shop", "empty"]
+
+
+@pytest.mark.parametrize("word", ["not", "no", "never", "without"])
+def test_negation_words_are_not_stopwords(word):
+    assert word not in STOPWORDS
+    assert tokenize_bm25(f"Payment {word} received") == ["payment", word, "received"]
+
+
+def test_tokenize_bm25_still_splits_snake_case_and_camel_case():
+    assert tokenize_bm25("calculate_total and calculateTotal") == ["calculate", "total", "calculate", "total"]
+    assert tokenize_bm25("HTTPServer of parseURL") == ["http", "server", "parse", "url"]
+
+
+def test_tokenize_text_itself_still_keeps_stopwords():
+    # embedding_retriever.py relies on tokenize_text() for query validation.
+    assert tokenize_text("the cart is in the shop") == ["the", "cart", "is", "in", "the", "shop"]
+
+
+def test_indexed_documents_do_not_contain_stopwords():
+    index = BM25Index(analysis(m=[function("pay_the_bill", "refund of the total")]))
+
+    counts = index.documents[0]["term_counts"]
+
+    assert set(counts) == {"pay", "bill", "refund", "total"}
+    assert index.documents[0]["length"] == 4
+
+
+def test_query_made_only_of_stopwords_matches_nothing():
+    index = BM25Index(analysis(m=[function("pay", "def pay(): return the_total")]))
+
+    assert index.search("the of is in") == []
+
+
+def test_bm25_uses_the_filtered_tokenizer_for_documents_and_query(monkeypatch):
+    seen = []
+
+    def spy(text):
+        seen.append(text)
+        return retriever.tokenize_text(text)
+
+    monkeypatch.setattr(retriever, "tokenize_bm25", spy)
+
+    index = BM25Index(analysis(m=[function("pay", "def pay(): pass")]))
+    index.search("payment fails")
+
+    assert seen == ["pay\ndef pay(): pass", "payment fails"]
