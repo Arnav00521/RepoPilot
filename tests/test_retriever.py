@@ -87,7 +87,7 @@ def test_result_contains_location_and_source():
 
     assert result.pop("score") > 0
     assert result == {
-        "path": "shop.py",
+        "file_path": "shop.py",
         "lineno": 10,
         "end_lineno": 11,
         "qualname": "pay",
@@ -148,7 +148,7 @@ def test_duplicate_names_are_kept_apart():
 
     results = index.search("clear")
 
-    assert [(r["path"], r["lineno"]) for r in results] == [("a.py", 1), ("a.py", 5), ("b.py", 1)]
+    assert [(r["file_path"], r["lineno"]) for r in results] == [("a.py", 1), ("a.py", 5), ("b.py", 1)]
 
 
 def test_ties_do_not_depend_on_input_order():
@@ -162,7 +162,7 @@ def test_ties_do_not_depend_on_input_order():
     results = BM25Index(files).search("clear")
 
     assert results == BM25Index(reordered).search("clear")
-    assert [(r["path"], r["lineno"]) for r in results] == [("a.py", 3), ("b.py", 2), ("b.py", 9)]
+    assert [(r["file_path"], r["lineno"]) for r in results] == [("a.py", 3), ("b.py", 2), ("b.py", 9)]
 
 
 @pytest.mark.parametrize("query", ["", "   \n", "!!! ___ ...", "nothingmatches"])
@@ -213,6 +213,6 @@ def test_indexes_analyzer_output_and_keeps_errors(tmp_path):
     [result] = index.search("payment fails")
 
     assert result["qualname"] == "PaymentService.process_payment"
-    assert (result["path"], result["lineno"], result["end_lineno"]) == (str(good), 2, 3)
+    assert (result["file_path"], result["lineno"], result["end_lineno"]) == (str(good), 2, 3)
     assert list(index.errors) == [str(broken)]
     assert index.errors[str(broken)]["type"] == "SyntaxError"
