@@ -59,3 +59,41 @@ def test_bad_reply_from_the_llm_is_rejected():
 
     with pytest.raises(ValueError, match="not valid JSON"):
         investigate("item still visible", make_results(), llm)
+
+
+def test_invented_location_is_rejected():
+    reply = '{"suspect": "pay_all", "file_path": "pay.py", "lineno": 99, "reason": "x"}'
+    llm = FakeLLM(reply)
+
+    with pytest.raises(ValueError, match="not in the candidates"):
+        investigate("item still visible", make_results(), llm)
+
+
+def test_real_location_with_wrong_name_is_rejected():
+    reply = '{"suspect": "add_item", "file_path": "cart.py", "lineno": 14, "reason": "x"}'
+    llm = FakeLLM(reply)
+
+    with pytest.raises(ValueError, match="does not match"):
+        investigate("item still visible", make_results(), llm)
+
+
+def test_insufficient_evidence_answer_is_accepted():
+    reply = '{"suspect": null, "file_path": null, "lineno": null, "reason": "Not enough code shown."}'
+    llm = FakeLLM(reply)
+
+    result = investigate("item still visible", make_results(), llm)
+
+    assert result["suspect"] is None
+    assert result["reason"] == "Not enough code shown."
+
+
+def test_path_objects_in_results_still_match():
+    from pathlib import Path
+
+    results = make_results()
+    results[0]["file_path"] = Path("cart.py")
+    llm = FakeLLM(GOOD_REPLY)
+
+    result = investigate("item still visible", results, llm)
+
+    assert result["suspect"] == "remove_item"
