@@ -93,7 +93,7 @@ class BM25Index:
             if score > 0:
                 function = document["function"]
                 results.append({
-                    "path": document["path"],
+                    "file_path": document["path"],
                     "lineno": function["lineno"],
                     "end_lineno": function["end_lineno"],
                     "qualname": function["qualname"],
@@ -101,7 +101,7 @@ class BM25Index:
                     "source": function["source"],
                 })
 
-        results.sort(key=lambda r: (-r["score"], str(r["path"]), r["lineno"]))
+        results.sort(key=lambda r: (-r["score"], str(r["file_path"]), r["lineno"]))
         return results[:top_k]
 
     def _score(self, terms, document):

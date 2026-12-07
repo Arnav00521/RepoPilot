@@ -4,6 +4,7 @@ sys.path.insert(0, "src")   # so Python can find the repopilot package
 from repopilot.analyzer import analyze_directory
 from repopilot.retriever import BM25Index
 from repopilot.embedding_retriever import EmbeddingIndex
+from repopilot.hybrid_retriever import HybridIndex
 
 cases = [
     {"report": "Payment done, but no notification received", "expected": "send_order_confirmation"},
@@ -71,7 +72,9 @@ def evaluate(index, cases, k=3, show=False):
 
 
 files = analyze_directory("demo_repos/shop")
-indexes = {"BM25": BM25Index(files), "Embeddings": EmbeddingIndex(files)}
+bm25 = BM25Index(files)
+embeddings = EmbeddingIndex(files)
+indexes = {"BM25": bm25, "Embeddings": embeddings, "Hybrid": HybridIndex(bm25, embeddings)}
 for set_name, case_set in {"EASY reports": cases, "HARD reports": hard_cases}.items():
     print("=====", set_name, "=====")
     for name, index in indexes.items():
