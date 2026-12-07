@@ -7,5 +7,10 @@ def build_prompt(bug_report,results):
 
     intro = "Bug report:\n" + bug_report + "\n\nCandidate functions:\n"
     text = "\n\n".join(blocks)
-    question = "\n\nWhich function most likely contains the bug, and why?"
+    question = (
+        "\n\nWhich function most likely contains the bug, and why?\n"
+        "Answer in exactly this format, with nothing else:\n"
+        "SUSPECT: <function name>\n"
+        "REASON: <one or two sentences>"
+    )
     return intro+text+question 
