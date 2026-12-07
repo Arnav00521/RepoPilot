@@ -71,13 +71,14 @@ def evaluate(index, cases, k=3, show=False):
     return hits / len(cases), rr_total / len(cases)
 
 
-files = analyze_directory("demo_repos/shop")
-bm25 = BM25Index(files)
-embeddings = EmbeddingIndex(files)
-indexes = {"BM25": bm25, "Embeddings": embeddings, "Hybrid": HybridIndex(bm25, embeddings)}
-for set_name, case_set in {"EASY reports": cases, "HARD reports": hard_cases}.items():
-    print("=====", set_name, "=====")
-    for name, index in indexes.items():
-        print(name)
-        recall, mrr = evaluate(index, case_set, show=True)
-        print(f"  Recall@3 = {recall:.2f}   MRR = {mrr:.2f}\n")
+if __name__ == "__main__":
+    files = analyze_directory("demo_repos/shop")
+    bm25 = BM25Index(files)
+    embeddings = EmbeddingIndex(files)
+    indexes = {"BM25": bm25, "Embeddings": embeddings, "Hybrid": HybridIndex(bm25, embeddings)}
+    for set_name, case_set in {"EASY reports": cases, "HARD reports": hard_cases}.items():
+        print("=====", set_name, "=====")
+        for name, index in indexes.items():
+            print(name)
+            recall, mrr = evaluate(index, case_set, show=True)
+            print(f"  Recall@3 = {recall:.2f}   MRR = {mrr:.2f}\n")
