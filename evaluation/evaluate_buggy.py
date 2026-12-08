@@ -3,12 +3,12 @@ import time
 
 sys.path.insert(0, "src")
 
-from repopilot.analyzer import analyze_directory
-from repopilot.retriever import BM25Index
-from repopilot.embedding_retriever import EmbeddingIndex
-from repopilot.hybrid_retriever import HybridIndex
-from repopilot.groq_llm import GroqLLM
-from repopilot.investigator import investigate
+from repopilot.analysis.analyzer import analyze_directory
+from repopilot.retrieval.retriever import BM25Index
+from repopilot.retrieval.embedding_retriever import EmbeddingIndex
+from repopilot.retrieval.hybrid_retriever import HybridIndex
+from repopilot.llm.groq_llm import GroqLLM
+from repopilot.investigation.investigator import investigate
 
 PAUSE_SECONDS = 15        # keeps us under Groq's per-minute limit
 NUMBER_OF_REPORTS = None  # set to 1 for a quick trial, None for all 3

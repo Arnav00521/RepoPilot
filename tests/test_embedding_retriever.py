@@ -1,6 +1,6 @@
 import pytest
 
-from repopilot.embedding_retriever import EmbeddingIndex
+from repopilot.retrieval.embedding_retriever import EmbeddingIndex
 
 
 class FakeModel:

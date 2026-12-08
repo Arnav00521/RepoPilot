@@ -1,6 +1,6 @@
 import pytest
 
-from repopilot.investigator import investigate
+from repopilot.investigation.investigator import investigate
 
 
 class FakeLLM:

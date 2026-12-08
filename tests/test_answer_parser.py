@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from repopilot.answer_parser import parse_answer
+from repopilot.investigation.answer_parser import parse_answer
 
 
 def make_reply(**changes):

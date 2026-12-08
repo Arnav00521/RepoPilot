@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from repopilot.retriever import tokenize_text
+from repopilot.retrieval.retriever import tokenize_text
 
 DEFAULT_MODEL = "all-MiniLM-L6-v2"
 

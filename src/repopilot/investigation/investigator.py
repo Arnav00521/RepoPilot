@@ -1,5 +1,5 @@
-from repopilot.answer_parser import parse_answer
-from repopilot.prompt_builder import build_prompt
+from repopilot.investigation.answer_parser import parse_answer
+from repopilot.investigation.prompt_builder import build_prompt
 
 
 def check_answer(answer, results):

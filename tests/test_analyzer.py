@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from repopilot import analyzer
-from repopilot.analyzer import analyze_directory, analyze_file, get_function_details
+from repopilot.analysis import analyzer
+from repopilot.analysis.analyzer import analyze_directory, analyze_file, get_function_details
 
 SAMPLE = (
     "class PaymentService:\n"

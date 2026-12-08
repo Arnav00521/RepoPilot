@@ -1,10 +1,10 @@
 import sys
 sys.path.insert(0, "src")   # so Python can find the repopilot package
 
-from repopilot.analyzer import analyze_directory
-from repopilot.retriever import BM25Index
-from repopilot.embedding_retriever import EmbeddingIndex
-from repopilot.hybrid_retriever import HybridIndex
+from repopilot.analysis.analyzer import analyze_directory
+from repopilot.retrieval.retriever import BM25Index
+from repopilot.retrieval.embedding_retriever import EmbeddingIndex
+from repopilot.retrieval.hybrid_retriever import HybridIndex
 
 cases = [
     {"report": "Payment done, but no notification received", "expected": "send_order_confirmation"},

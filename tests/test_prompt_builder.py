@@ -1,4 +1,4 @@
-from repopilot.prompt_builder import build_prompt
+from repopilot.investigation.prompt_builder import build_prompt
 
 
 def make_result(qualname="f", source="def f(): pass", file_path="shop/f.py",

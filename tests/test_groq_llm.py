@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from repopilot.groq_llm import GroqLLM
+from repopilot.llm.groq_llm import GroqLLM
 
 
 class FakeGroqClient:

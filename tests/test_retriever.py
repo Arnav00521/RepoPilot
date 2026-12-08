@@ -2,9 +2,9 @@ import math
 
 import pytest
 
-from repopilot.analyzer import analyze_directory, get_function_details
-from repopilot import retriever
-from repopilot.retriever import STOPWORDS, BM25Index, tokenize_bm25, tokenize_text
+from repopilot.analysis.analyzer import analyze_directory, get_function_details
+from repopilot.retrieval import retriever
+from repopilot.retrieval.retriever import STOPWORDS, BM25Index, tokenize_bm25, tokenize_text
 
 
 def function(qualname, source, lineno=1):

@@ -1,6 +1,6 @@
 import pytest
 
-from repopilot.hybrid_retriever import HybridIndex, rrf_scores
+from repopilot.retrieval.hybrid_retriever import HybridIndex, rrf_scores
 
 
 class StubIndex:
