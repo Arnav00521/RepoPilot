@@ -36,3 +36,4 @@ def parse_edit(answer):
         raise ValueError("'old_text' and 'new_text' must be different")
     
     return {key: data[key] for key in ("file_path", "old_text", "new_text", "reason")}
+
